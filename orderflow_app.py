@@ -168,10 +168,10 @@ def calc_mtf_trend_strength(df):
     high, low = df['High'], df['Low']
     tr = pd.concat([(high-low), (high-close.shift()).abs(), (low-close.shift()).abs()], axis=1).max(axis=1)
     atr = tr.ewm(span=14).mean()
-    plus_dm = np.where((high-high.shift()) > (low.shift()-low), (high-high.shift()).clip(min=0), 0)
-    minus_dm = np.where((low.shift()-low) > (high-high.shift()), (low.shift()-low).clip(min=0), 0)
-    plus_di = 100 * pd.Series(plus_dm).ewm(span=14).mean() / atr
-    minus_di = 100 * pd.Series(minus_dm).ewm(span=14).mean() / atr
+    plus_dm = np.where((high-high.shift()) > (low.shift()-low), (high-high.shift()).clip(lower=0), 0)
+    minus_dm = np.where((low.shift()-low) > (high-high.shift()), (low.shift()-low).clip(lower=0), 0)
+    plus_di = 100 * pd.Series(plus_dm, index=close.index).ewm(span=14).mean() / atr
+    minus_di = 100 * pd.Series(minus_dm, index=close.index).ewm(span=14).mean() / atr
     adx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
     adx = adx.ewm(span=14).mean().iloc[-1]
     
@@ -205,11 +205,11 @@ for tf_code in mtf_tfs:
 cols_power = st.columns(len(power_cards))
 for idx, (tf_lbl, comb_txt, adx_disp, pwr_color) in enumerate(power_cards):
     with cols_power[idx]:
-        st.markdown(f\"\"\"
-        <div style=\"background:#1e222d; border:1px solid #2a2e39; border-radius:8px; padding:10px; text-align:center;\">
-            <div style=\"color:#787b86; font-size:11px; font-weight:bold;\">TF {tf_lbl}</div>
-            <div style=\"margin:8px 0; color:white; font-size:13px; font-weight:bold; border:1px solid {pwr_color}; border-radius:4px; padding:3px; background:{pwr_color};\">{comb_txt}</div>
-            <div style=\"color:#ffeb3b; font-size:12px; font-weight:bold;\">{adx_disp}</div>
+        st.markdown(f"""
+        <div style="background:#1e222d; border:1px solid #2a2e39; border-radius:8px; padding:10px; text-align:center;">
+            <div style="color:#787b86; font-size:11px; font-weight:bold;">TF {tf_lbl}</div>
+            <div style="margin:8px 0; color:white; font-size:13px; font-weight:bold; border:1px solid {pwr_color}; border-radius:4px; padding:3px; background:{pwr_color};">{comb_txt}</div>
+            <div style="color:#ffeb3b; font-size:12px; font-weight:bold;">{adx_disp}</div>
         </div>
-        \"\"\", unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
 
